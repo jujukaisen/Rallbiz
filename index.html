@@ -1,0 +1,341 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Affordable websites and solutions for small businesses by Rallbiz">
+  <meta name="keywords" content="Rallbiz, small business, website development, business consulting, content creation, South Africa">
+  <meta name="author" content="Rallbiz">
+  <!-- Open Graph Meta Tags -->
+  <meta property="og:title" content="Rallbiz - Affordable Business Solutions">
+  <meta property="og:description" content="Grow your small business with Rallbiz's affordable website development, consulting, and content creation services.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1470&q=80">
+  <meta property="og:url" content="https://rallbiz.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Rallbiz - Affordable Business Solutions</title>
+  <link rel="icon" type="image/png" href="https://img.icons8.com/ios-filled/16/0F766E/business.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+    /* Preloader */
+    #preloader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #0F766E;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+    #preloader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* 3D Floating Effect for Nav Links */
+    .nav-link {
+      position: relative;
+      transition: transform 0.3s ease, text-shadow 0.3s ease;
+    }
+    .nav-link:hover {
+      transform: translateY(-5px) scale(1.1) rotateX(10deg);
+      text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+    /* 3D Effect for Service and Pricing Cards */
+    .service-card, .pricing-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+    }
+    .service-card:hover, .pricing-card:hover {
+      transform: translateY(-10px) rotateX(5deg);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    /* 3D Effect for Portfolio Items */
+    .portfolio-item {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+    }
+    .portfolio-item:hover {
+      transform: translateY(-10px) rotateX(5deg);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    /* Fade-in Animation for Home Section */
+    .home-content {
+      animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans">
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="text-white text-2xl font-bold">Loading Rallbiz...</div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="bg-[#0F766E] text-white fixed top-0 w-full z-20">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="#home" class="text-2xl font-bold">Rallbiz</a>
+      <div class="space-x-4">
+        <a href="#home" class="nav-link hover:text-[#FBBF24] transition">Home</a>
+        <a href="#about" class="nav-link hover:text-[#FBBF24] transition">About</a>
+        <a href="#services" class="nav-link hover:text-[#FBBF24] transition">Services</a>
+        <a href="#pricing" class="nav-link hover:text-[#FBBF24] transition">Pricing</a>
+        <a href="#portfolio" class="nav-link hover:text-[#FBBF24] transition">Portfolio</a>
+        <a href="#contact" class="nav-link hover:text-[#FBBF24] transition">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Home Section -->
+  <section id="home" class="h-screen relative flex items-center justify-center text-center bg-gradient-to-r from-[#0F766E] to-[#3730A3] text-white overflow-hidden pt-16">
+    <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1470&q=80" srcset="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=600&q=80 600w, https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1470&q=80 1470w" sizes="(max-width: 600px) 600px, 1470px" alt="Business background" class="absolute inset-0 w-full h-full object-cover opacity-60 z-0" loading="lazy">
+    <div class="relative z-10 bg-white bg-opacity-10 backdrop-blur-sm rounded-md p-6 max-w-lg mx-4 home-content transform transition hover:scale-105">
+      <h2 class="text-3xl md:text-5xl font-bold mb-4">Build Your Future with Rallbiz</h2>
+      <p class="text-lg md:text-xl mb-6">Tailored Websites and Solutions for Small Businesses</p>
+      <a href="#contact" class="bg-[#FBBF24] hover:bg-[#F59E0B] text-white font-semibold py-2 px-5 rounded transition duration-300" aria-label="Request a quote for Rallbiz services">Get Started</a>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-16 px-4 md:px-20 bg-gray-100">
+    <div class="max-w-4xl mx-auto text-center">
+      <h3 class="text-3xl font-bold text-[#0F766E] mb-6">About Rallbiz</h3>
+      <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80" srcset="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=300&q=80 300w, https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80 600w" sizes="(max-width: 600px) 300px, 600px" alt="Team collaborating on a project" class="mx-auto rounded-lg shadow-lg mb-8 transform transition hover:scale-105" loading="lazy">
+      <p class="text-lg leading-relaxed">
+        At Rallbiz, we empower small businesses to thrive in the digital age with affordable, high-quality solutions. Based in South Africa, our mission is to deliver professional website development, strategic consulting, and engaging content creation that drives growth without breaking the bank.
+      </p>
+      <p class="text-lg leading-relaxed mt-4">
+        Founded by a passionate entrepreneur dedicated to excellence, Rallbiz combines innovative technology with a client-first approach.
+      </p>
+      <p class="text-lg leading-relaxed mt-4">
+        Join us today and let’s grow your business together.
+      </p>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="py-16 px-4 md:px-20">
+    <div class="max-w-6xl mx-auto text-center">
+      <h3 class="text-3xl font-bold text-[#0F766E] mb-6">Our Services</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+        <div class="bg-white shadow p-6 rounded flex flex-col items-center service-card">
+          <img src="https://img.icons8.com/ios-filled/80/0F766E/web.png" alt="Icon representing website development services" class="mb-4">
+          <h4 class="text-xl font-semibold mb-2 text-[#0F766E]">Website Development</h4>
+          <p>Custom, mobile-friendly websites starting at R3,500 tailored to your brand’s needs.</p>
+        </div>
+        <div class="bg-white shadow p-6 rounded flex flex-col items-center service-card">
+          <img src="https://img.icons8.com/ios-filled/80/0F766E/consultation.png" alt="Icon representing business consulting services" class="mb-4">
+          <h4 class="text-xl font-semibold mb-2 text-[#0F766E]">Business Consulting</h4>
+          <p>Actionable advice and strategies to grow and sustain your business efficiently.</p>
+        </div>
+        <div class="bg-white shadow p-6 rounded flex flex-col items-center service-card">
+          <img src="https://img.icons8.com/ios-filled/80/0F766E/content.png" alt="Icon representing content creation services" class="mb-4">
+          <h4 class="text-xl font-semibold mb-2 text-[#0F766E]">Content Creation</h4>
+          <p>Professional copywriting, blog posts, and social media content to boost engagement.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="py-16 px-4 md:px-20 bg-gray-50">
+    <div class="max-w-6xl mx-auto text-center">
+      <h3 class="text-3xl font-bold text-[#0F766E] mb-6">Pricing Plans</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+        <div class="bg-white shadow p-6 rounded flex flex-col items-center pricing-card">
+          <h4 class="text-2xl font-semibold mb-2 text-[#0F766E]">Free</h4>
+          <p class="text-3xl font-bold text-[#0F766E] mb-4">R0<span class="text-sm">/mo</span></p>
+          <ul class="text-lg mb-6 space-y-2">
+            <li>✓ Basic Landing Page (1 page)</li>
+            <li>✓ 1 Hour Consulting Session</li>
+            <li>✓ 1 Social Media Post</li>
+            <li>✗ No Custom Design</li>
+            <li>✗ No Ongoing Support</li>
+          </ul>
+          <a href="#contact" class="bg-[#0F766E] hover:bg-[#134E4A] text-white font-semibold py-3 px-6 rounded transition duration-300" aria-label="Get started with Free plan">Get Started</a>
+        </div>
+        <div class="bg-white shadow p-6 rounded flex flex-col items-center pricing-card border-2 border-[#FBBF24]">
+          <h4 class="text-2xl font-semibold mb-2 text-[#0F766E]">Premium</h4>
+          <p class="text-3xl font-bold text-[#0F766E] mb-4">R6,500<span class="text-sm">/mo</span></p>
+          <ul class="text-lg mb-6 space-y-2">
+            <li>✓ Custom Website (up to 5 pages)</li>
+            <li>✓ 5 Hours Consulting</li>
+            <li>✓ 5 Blog Posts or Social Media Posts</li>
+            <li>✓ Mobile-Friendly Design</li>
+            <li>✓ Basic SEO Optimization</li>
+          </ul>
+          <a href="#contact" class="bg-[#FBBF24] hover:bg-[#F59E0B] text-white font-semibold py-3 px-6 rounded transition duration-300" aria-label="Get started with Premium plan">Get Started</a>
+        </div>
+        <div class="bg-white shadow p-6 rounded flex flex-col items-center pricing-card">
+          <h4 class="text-2xl font-semibold mb-2 text-[#0F766E]">Ultra</h4>
+          <p class="text-3xl font-bold text-[#0F766E] mb-4">R12,000<span class="text-sm">/mo</span></p>
+          <ul class="text-lg mb-6 space-y-2">
+            <li>✓ Advanced Website (unlimited pages)</li>
+            <li>✓ 10 Hours Consulting</li>
+            <li>✓ 10 Blog Posts or Social Media Posts</li>
+            <li>✓ Custom Design & Branding</li>
+            <li>✓ Ongoing Support & Maintenance</li>
+          </ul>
+          <a href="#contact" class="bg-[#0F766E] hover:bg-[#134E4A] text-white font-semibold py-3 px-6 rounded transition duration-300" aria-label="Get started with Ultra plan">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio Section -->
+  <section id="portfolio" class="py-16 px-4 md:px-20 bg-gray-50">
+    <div class="max-w-6xl mx-auto text-center">
+      <h3 class="text-3xl font-bold text-[#0F766E] mb-6">Portfolio</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="relative group rounded overflow-hidden shadow-lg cursor-pointer portfolio-item">
+          <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80" srcset="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=300&q=80 300w, https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80 600w" sizes="(max-width: 600px) 300px, 600px" alt="Starter website project showcase" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
+          <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 flex flex-col justify-center items-center text-white p-4 transition-opacity duration-300">
+            <h4 class="text-xl font-semibold mb-2">Starter Website</h4>
+            <p>Affordable, responsive websites designed to get you online fast.</p>
+          </div>
+        </div>
+        <div class="relative group rounded overflow-hidden shadow-lg cursor-pointer portfolio-item">
+          <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80" srcset="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=300&q=80 300w, https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80 600w" sizes="(max-width: 600px) 300px, 600px" alt="Premium website project showcase" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
+          <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 flex flex-col justify-center items-center text-white p-4 transition-opacity duration-300">
+            <h4 class="text-xl font-semibold mb-2">Premium Website</h4>
+            <p>Advanced features, custom design, and ongoing support for growing businesses.</p>
+          </div>
+        </div>
+        <div class="relative group rounded overflow-hidden shadow-lg cursor-pointer portfolio-item">
+          <img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=600&q=80" srcset="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=300&q=80 300w, https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=600&q=80 600w" sizes="(max-width: 600px) 300px, 600px" alt="Content campaign project showcase" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
+          <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 flex flex-col justify-center items-center text-white p-4 transition-opacity duration-300">
+            <h4 class="text-xl font-semibold mb-2">Content Campaign</h4>
+            <p>Engaging social media and blog content tailored to your audience.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-16 px-4 md:px-20 bg-[#0F766E]">
+    <div class="max-w-4xl mx-auto text-center">
+      <h3 class="text-3xl font-bold text-white mb-6">Get in Touch</h3>
+      <p class="text-lg text-white mb-8">Ready to grow your business? Contact us for a free quote!</p>
+      <form id="contact-form" class="max-w-xl mx-auto space-y-4" action="/submit" method="POST">
+        <input type="text" name="name" placeholder="Your Name" class="w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-[#FBBF24]" required aria-label="Enter your full name">
+        <input type="email" name="email" placeholder="Your Email" class="w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-[#FBBF24]" required aria-label="Enter your email address">
+        <textarea name="message" placeholder="Your Message" class="w-full p-3 rounded border focus:outline-none focus:ring-2 focus:ring-[#FBBF24]" rows="5" required aria-label="Enter your message"></textarea>
+        <button type="submit" class="bg-[#FBBF24] hover:bg-[#F59E0B] text-white font-semibold py-3 px-6 rounded transition duration-300 transform hover:scale-105" aria-label="Submit contact form">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-6 text-center">
+    <p>&copy; 2025 Rallbiz. All rights reserved.</p>
+    <div class="mt-2 flex justify-center space-x-4">
+      <a href="https://wa.me/1234567890" class="text-[#FBBF24] hover:text-[#F59E0B]" aria-label="Contact Rallbiz on WhatsApp">
+        <img src="https://img.icons8.com/ios-filled/24/FBBF24/whatsapp.png" alt="WhatsApp icon" class="inline-block h-6 w-6">
+      </a>
+      <a href="https://instagram.com/rallbiz" class="text-[#FBBF24] hover:text-[#F59E0B]" aria-label="Follow Rallbiz on Instagram">
+        <img src="https://img.icons8.com/ios-filled/24/FBBF24/instagram-new.png" alt="Instagram icon" class="inline-block h-6 w-6">
+      </a>
+      <a href="https://x.com/rallbiz" class="text-[#FBBF24] hover:text-[#F59E0B]" aria-label="Follow Rallbiz on X">
+        <img src="https://img.icons8.com/ios-filled/24/FBBF24/twitter.png" alt="X icon" class="inline-block h-6 w-6">
+      </a>
+      <a href="https://twitter.com/rallbiz" class="text-[#FBBF24] hover:text-[#F59E0B]" aria-label="Follow Rallbiz on Twitter">
+        <img src="https://img.icons8.com/ios-filled/24/FBBF24/twitter.png" alt="Twitter icon" class="inline-block h-6 w-6">
+      </a>
+      <a href="https://linkedin.com/company/rallbiz" class="text-[#FBBF24] hover:text-[#F59E0B]" aria-label="Follow Rallbiz on LinkedIn">
+        <img src="https://img.icons8.com/ios-filled/24/FBBF24/linkedin.png" alt="LinkedIn icon" class="inline-block h-6 w-6">
+      </a>
+    </div>
+  </footer>
+
+  <!-- JavaScript for Preloader and Form Validation -->
+  <script>
+    // Preloader
+    window.addEventListener('load', () => {
+      const preloader = document.getElementById('preloader');
+      setTimeout(() => {
+        preloader.classList.add('hidden');
+      }, 1000);
+    });
+
+    // Form Validation
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.querySelector('input[name="name"]').value.trim();
+      const email = document.querySelector('input[name="email"]').value.trim();
+      const message = document.querySelector('textarea[name="message"]').value.trim();
+      
+      if (!name || !email || !message) {
+        alert('Please fill out all fields.');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert('Please enter a valid email address.');
+        return;
+      }
+      
+      // Placeholder for form submission
+      alert('Form submitted successfully! We will get back to you soon.');
+      e.target.reset();
+    });
+  </script>
+
+  <!-- Optional: Placeholder for Analytics -->
+  <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=UA-XXXXX-Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'UA-XXXXX-Y');
+  </script> -->
+</body>
+</html>
